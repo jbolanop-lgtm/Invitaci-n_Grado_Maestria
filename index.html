@@ -201,7 +201,7 @@ main{position:relative;z-index:1;width:min(100%,500px);margin:0 auto}
     <p class="lead">Escribe tu nombre y apellido para ver los cupos reservados a tu nombre.</p>
     <form class="field" id="form" autocomplete="off" novalidate>
       <label for="nombre" class="sr">Tu nombre y apellido</label>
-      <input id="nombre" name="nombre" type="text" autocapitalize="words" enterkeyhint="search" placeholder="Nombre y apellido" required>
+      <input id="nombre" name="consulta-cupos" type="text" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="search" placeholder="Nombre y apellido" required>
       <button class="btn gold" type="submit">Consultar mis cupos</button>
     </form>
     <div class="res" id="res" aria-live="polite"></div>
@@ -369,7 +369,6 @@ main{position:relative;z-index:1;width:min(100%,500px);margin:0 auto}
       going = guest[1];
       renderFound();
       $('nombre').blur();
-      try { localStorage.setItem('iub-grado-nombre', guest[0]); } catch (err) {}
     } else {
       guest = null;
       renderMiss(q, hits.length > 1);
@@ -377,10 +376,18 @@ main{position:relative;z-index:1;width:min(100%,500px);margin:0 auto}
     res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
   });
 
-  try {
-    const saved = localStorage.getItem('iub-grado-nombre');
-    if (saved) $('nombre').value = saved;
-  } catch (err) {}
+  /* Cada vez que se abre la invitación, la consulta empieza en blanco:
+     no se guarda ni se muestra el nombre de nadie */
+  const resetCupos = () => {
+    $('nombre').value = '';
+    res.innerHTML = '';
+    guest = null;
+    going = 0;
+  };
+  try { localStorage.removeItem('iub-grado-nombre'); } catch (err) {}
+  resetCupos();
+  window.addEventListener('pageshow', resetCupos);
+  $('seal').addEventListener('click', resetCupos);
 
   /* Barra inferior: se oculta al llegar a la sección de cupos o al pasarla */
   if ('IntersectionObserver' in window) {
